@@ -74,7 +74,7 @@ services:
 
   # API gateway: auth (virtual keys), quotas, audit. The only path to vLLM.
   litellm-gateway:
-    image: ghcr.io/berriai/litellm-database:v1.104.2@sha256:5a9ff0fd7177372f2ccd8949cb121f67e281f4d13d026af51f9c096c0626f50a
+    image: ghcr.io/berriai/litellm-database:1.110.4@sha256:d8cd8c5b8bde7e3959b22f5adbd5492d5a12be143173ebb1c7a4f30d07028005
     restart: unless-stopped
     command: ["--port", "4000", "--config", "/app/config.yaml"]
     ports:
@@ -111,7 +111,7 @@ services:
   # Web UI: human users authenticate here via Keycloak OIDC. Public access only
   # through the TLS ingress; the loopback port is for operators.
   open-webui:
-    image: ghcr.io/open-webui/open-webui:v0.11.4@sha256:9591b13f13843c7721c2b8eaf7382846c81b3ffe126526d1888d1fed50c6a33f
+    image: ghcr.io/open-webui/open-webui:v0.14.3@sha256:49abb55aed2a250949a39c37078a997b8ab3df6a4dee1affc3e52f706349d076
     restart: unless-stopped
     ports:
       - "127.0.0.1:8080:8080"
@@ -178,7 +178,7 @@ services:
   # Certificates come from TLS_DIR/live (scripts/ops/tls-selfsigned.sh, then
   # scripts/ops/tls-letsencrypt.sh); nginx only reads them.
   ingress:
-    image: nginx:1.30-alpine@sha256:0985e772fb9f729e6fa0980da05fca5d9c468e870eed43071545afa9d2e27d94
+    image: nginx:1.31-alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
     restart: unless-stopped
     ports:
       - "${INGRESS_BIND:-0.0.0.0}:${INGRESS_HTTP_PORT:-80}:80"
@@ -219,7 +219,7 @@ services:
   # One-shot tool, never started by a deploy: scripts/ops/tls-letsencrypt.sh
   # runs it with `docker compose run --rm certbot ...`.
   certbot:
-    image: certbot/certbot:v5.8.0@sha256:f70ad0adbb7e117f0fe42a63c553f28ea451edabc0148757b6efcd9735acaa20
+    image: certbot/certbot:v5.11.0@sha256:4f127fb6dd85678252f90895a50ff724508d0623f159c8c846fb4203a012b430
     profiles: [tools]
     volumes:
       - ${TLS_DIR:?}/letsencrypt:/etc/letsencrypt

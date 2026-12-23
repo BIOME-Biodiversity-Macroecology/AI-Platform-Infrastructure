@@ -5,7 +5,7 @@
 | **For** | Infra-IAM administrators (Keycloak realm in [Infra-Iam-PKI](https://github.com/gsamuele78/Infra-Iam-PKI)) |
 | **Result** | BIOME researchers log in to the web chat with their institutional account; access and admin rights come from Keycloak roles, project sharing from Keycloak groups |
 | **Platform side** | `compose.yaml` (Open WebUI `OAUTH_*`), `.env` (`OIDC_*`), policy test in `tests/compose/policy.bats` |
-| **Verified against** | Open WebUI v0.11.4 source (`backend/open_webui/config.py`, `utils/oauth.py`) |
+| **Verified against** | Open WebUI v0.14.3 source (`backend/open_webui/config.py`, `utils/oauth.py`) |
 
 ## 1. Client
 
@@ -41,7 +41,7 @@ Assign them through groups, not to people one by one. For example, the AD group 
 
 Open WebUI reads roles from the ID token and userinfo, and Keycloak's built-in client-role mapper writes only to the access token (`resource_access.<client>.roles`). That is why a dedicated, flat claim is used.
 
-How Open WebUI v0.11.4 decides (`get_user_role`):
+How Open WebUI v0.14.3 decides (`get_user_role`; unchanged since v0.11.4 for browser logins):
 
 | Token has | Result |
 | :-- | :-- |
@@ -50,6 +50,8 @@ How Open WebUI v0.11.4 decides (`get_user_role`):
 | `lifewatch_roles` with neither | **login refused (403)** |
 | no `lifewatch_roles` claim at all | account created as `pending`: an admin must approve it |
 | very first account on an empty instance | admin (bootstrap, regardless of roles) |
+
+Since v0.14 Open WebUI also falls back to the token's own claims when userinfo has no `lifewatch_roles`, and a non-browser sign-in (token exchange) with no readable roles claim is refused (403) instead of becoming `pending`.
 
 The last row is why RUNBOOK §3 still has the operator log in first, through an SSH tunnel, before the firewall opens.
 

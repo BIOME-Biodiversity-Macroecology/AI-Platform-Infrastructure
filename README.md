@@ -12,7 +12,7 @@ Infrastructure, automation and deployment configuration for serving a local LLM 
 | Guest | Ubuntu 24.04 LTS, NVIDIA 580-server driver, Docker + NVIDIA Container Toolkit |
 | Inference | vLLM v0.31.0, profile chosen by GPU count ([ADR-012](docs/adr/ADR-012-gpu-profiles-from-hardware-detection.md)): `Qwen3.8-27B` FP8 with 64k context on one L40S, TP=2 with 128k on two; tool calling on ([ADR-014](docs/adr/ADR-014-agent-client-contract.md)); model choice pending measurement ([MODEL_SELECTION](docs/plan/MODEL_SELECTION.md)); lab profile: Qwen3.5-0.8B on one small GPU |
 | Gateway | LiteLLM v1.108.34 (OSS LTS line) + Postgres: virtual keys with model allow-lists, rpm/tpm/parallel limits and token budgets, audit ([ADR-004](docs/adr/ADR-004-identity-and-rbac-gateway.md)) |
-| UI | Open WebUI v0.11.4 with Keycloak OIDC; roles and groups from Keycloak ([KEYCLOAK_CLIENT](docs/operations/KEYCLOAK_CLIENT.md)) |
+| UI | Open WebUI v0.14.3 with Keycloak OIDC; roles and groups from Keycloak ([KEYCLOAK_CLIENT](docs/operations/KEYCLOAK_CLIENT.md)) |
 | Ingress | nginx 1.30: TLS 1.2/1.3, UI on 443, API `/v1` on 8443; self-signed lab CA, then Let's Encrypt via certbot ([ADR-011](docs/adr/ADR-011-tls-ingress.md)) |
 | Backups | daily + pre-deploy to `BACKUP_DIR`, a dedicated mount ([RUNBOOK §6](docs/operations/RUNBOOK.md)) |
 

@@ -16,6 +16,15 @@ updates:
       # migration, never an automatic bump (ADR-010).
       - dependency-name: "postgres"
         update-types: ["version-update:semver-major"]
+      # ADR-011 runs the nginx stable branch (even minor). 1.31 is mainline;
+      # move to 1.32 when it becomes stable (expected April 2027).
+      - dependency-name: "nginx"
+        versions: [">= 1.31, < 1.32"]
+      # LiteLLM 1.109-1.112.8 are affected by GHSA-6g5v-v6mm-qqfv and the
+      # other 2026-12-18 advisories, and the public registries carry no fixed
+      # build above the 1.108 LTS line yet. Remove once a public 1.112.9+ exists.
+      - dependency-name: "berriai/litellm-database"
+        versions: [">= 1.109, < 1.112.9"]
     groups:
       # vLLM changes cost a model reload and need AC-3.1 on the host, so it
       # always gets its own PR.

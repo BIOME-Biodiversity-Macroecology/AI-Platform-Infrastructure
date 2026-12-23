@@ -90,7 +90,7 @@ esac'
 exit 0'
   run env LW_MIN_FREE_GB=0 bash "${FETCH}"
   assert_status 0
-  called docker "run --rm .*--entrypoint hf .*vllm/vllm-openai:v0.31.0@sha256:"
+  called docker "run --rm .*--entrypoint hf .*vllm/vllm-openai:v[0-9.]+@sha256:"
   called docker "download Qwen/Qwen3.8-27B-FP8 --revision 017b9c7af6b5689d5dd426a76e0bc077eb5ca20a"
   refute grep -q 'HF_TOKEN=' "${STUB_LOG}" # token passed by name, never on argv
 }

@@ -130,6 +130,11 @@ Upgrade notes from the 2026-10 jump (vLLM 0.6.3 → 0.31.0, LiteLLM 1.52 → 1.1
 - vLLM images are built on CUDA 13.0, so the driver must be >= 580; the entrypoint is `vllm serve`; `--disable-log-requests` was removed (prompts are not logged by default); weights are downloaded with `hf` (huggingface_hub 1.x), not `huggingface-cli`.
 - The LiteLLM image tags are `vX.Y.Z` (no more `main-` prefix).
 
+Upgrade notes from 2026-12 (LiteLLM 1.104.2 → 1.108.34, Open WebUI 0.11.4 → 0.14.3):
+- LiteLLM stays on the 1.108 LTS line until a public build ≥ 1.112.9 exists (GHSA-6g5v-v6mm-qqfv; `.github/dependabot.yml` skips the affected range).
+- Open WebUI 0.14.0 migrates its database on first start, so the pre-deploy backup is the only way back to 0.11.4. Run one worker (the default here); never let two versions start against the same data.
+- Before the deploy, check in the lab that a Keycloak login gives `ai-user` → user, `ai-admin` → admin, and neither → 403 ([KEYCLOAK_CLIENT §2](KEYCLOAK_CLIENT.md)).
+
 ## 9. TLS certificates
 
 | Phase | Command | Trust |

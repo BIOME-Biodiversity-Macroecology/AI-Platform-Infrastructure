@@ -43,6 +43,7 @@ make lint test        # shellcheck + bats (stubbed hardware); no Docker daemon, 
 make mutation         # each catalogued rule broken in a copy must turn its test red
 make integration      # real gateway/UI/DB, fake GPU backend; needs Docker
 make vm-test          # disposable Ubuntu 24.04 VM (vagrant-libvirt)
+make sandbox-up sandbox-test  # same VM with Incus (ADR-016), plus sandbox-restore / sandbox-rebuild
 make lab-check        # lab prerequisites in phases (sudo make lab-setup fixes them)
 make lab-gpu          # real vLLM on one local NVIDIA GPU, small model (profiles/lab.env); never with sudo
 # GPU profile: the guest counts L40S on its PCI bus -> profiles/l40s-1.env or l40s-2.env

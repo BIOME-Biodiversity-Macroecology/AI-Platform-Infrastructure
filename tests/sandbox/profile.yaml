@@ -1,0 +1,25 @@
+# Incus profile for the sandbox VM (tests/sandbox/sandbox.sh). Same sizes as the
+# Vagrant VM it replaces: 4 vCPU, 8 GiB RAM, 60 GiB root disk; the 8 GiB backup
+# disk is a separate block volume so it can be snapshotted on its own.
+# @POOL@ and @NETWORK@ are filled in from LW_INCUS_POOL / LW_INCUS_NETWORK.
+description: LifeWatch upgrade sandbox (disposable test VM, no GPU)
+config:
+  limits.cpu: "4"
+  limits.memory: 8GiB
+  # Like the Vagrant VM (BIOS): bootstrap.sh builds the unsigned NVIDIA DKMS
+  # module, which Secure Boot would refuse to load.
+  security.secureboot: "false"
+  cloud-init.user-data: |
+    #cloud-config
+    package_update: true
+    packages: [git, make]
+devices:
+  root:
+    type: disk
+    path: /
+    pool: "@POOL@"
+    size: 60GiB
+  eth0:
+    type: nic
+    name: eth0
+    network: "@NETWORK@"

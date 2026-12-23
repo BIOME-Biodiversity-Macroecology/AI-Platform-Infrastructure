@@ -6,6 +6,7 @@ Everything that can be proven without the L40S host is proven on a developer lap
 | :-- | :-- | :-- | :-- | :-- |
 | 1. Unit + policy | bats, stubbed hardware | script logic, Compose policy | `make lint test` | nothing |
 | 2. Real OS, fake GPU | disposable Ubuntu 24.04 VM | bootstrap, deploy/rollback, backups on a mounted disk, TLS ingress, Let's Encrypt flow (against Pebble) | `make vm-test` | vagrant + vagrant-libvirt (no sudo) |
+| 2 (Incus) | the same VM with Incus, plus snapshot restore and rebuild ([ADR-016](../adr/ADR-016-test-vm-with-incus.md)) | the same | `make sandbox-up`, `make sandbox-test` | Incus, user in `incus-admin` |
 | 3. Real GPU, small model | rootless Podman + one NVIDIA GPU | the production images (vLLM v0.31) serving real inference end to end through gateway and TLS ingress | `make lab-check`, `sudo make lab-setup`, `make lab-gpu` | NVIDIA driver >= 580, nvidia-container-toolkit |
 
 The lab profile `profiles/lab.env` changes only the model and its capacity (`Qwen/Qwen3.5-0.8B`, TP=1, 8k context). It is the smallest model with the production architecture (Qwen3.5 hybrid attention, `qwen3_coder` tool calls, `qwen3` reasoning), so the lab exercises the same vLLM code paths and parsers as Qwen3.8-27B. Images, gateway, UI, ingress, backups and scripts are identical to production, and so is the served alias `lifewatch-chat`.
@@ -17,6 +18,23 @@ The lab profile `profiles/lab.env` changes only the model and its capacity (`Qwe
 - Tensor parallelism and NCCL inside the Proxmox VM.
 - PCIe passthrough itself (`scripts/pve/*` is covered only by the stubbed tests).
 - Let's Encrypt production issuance: it needs a public DNS name and port 80 reachable from the internet.
+
+## Level 2 with Incus
+
+[ADR-016](../adr/ADR-016-test-vm-with-incus.md) replaces Vagrant with Incus once this path has passed a full run, a restore and a rebuild. Until then both work.
+
+```bash
+make sandbox-check        # read-only: Incus installed, daemon reachable, pool and network present
+make sandbox-up           # VM in its own Incus project, cloud-init, backup disk, bootstrap twice, snapshot "clean"
+make sandbox-test         # copies this checkout in, then make lint test integration inside the VM
+make sandbox-restore      # back to "clean" (VM and backup disk), in seconds
+make sandbox-rebuild      # delete and create again from the image
+make sandbox-destroy      # delete the VM and its backup disk
+```
+
+Install once. Debian 13: `sudo apt install incus` (7.0 LTS from `trixie-backports`), `sudo adduser "$USER" incus-admin`, log out and in, `sudo incus admin init --minimal`. Bazzite DX: `ujust dx-group`, then reboot. The VM takes about 35 GB in the Incus storage pool. Names can be changed with `LW_SANDBOX_NAME`, `LW_INCUS_PROJECT`, `LW_INCUS_POOL` and `LW_INCUS_NETWORK`.
+
+The wrapper only stops, restores or deletes an instance it created (tag `user.lifewatch.sandbox=true`), and only inside its own project. Existing VMs, including libvirt ones, are not touched.
 
 ## Level 3: setup and run
 

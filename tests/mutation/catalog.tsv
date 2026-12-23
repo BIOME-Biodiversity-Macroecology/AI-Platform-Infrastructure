@@ -36,3 +36,5 @@ verbose-gateway	configs/proxy/config.yaml	s#set_verbose: false#set_verbose: true
 loose-gate	bench/gates.json	s#"quality_max_drop_pp": 2#"quality_max_drop_pp": 50#	tests/bench/bench.bats	gate fails
 lab-no-root-guard	tests/lab/run-gpu.sh	s#"\$\{ENGINE\}" == podman \&\& "\$\(id -u\)" -eq 0#"${ENGINE}" == none#	tests/lab/setup.bats	refuses to run as root
 lab-skip-prereq	tests/lab/run-gpu.sh	s#^bash "\$\{REPO\}/tests/lab/setup.sh" \|\| \{#true || {#	tests/lab/setup.bats	stops before touching
+sandbox-tag	tests/sandbox/sandbox.sh	s#  ours \|\| die#  true || die#	tests/sandbox/sandbox.bats	never stopped
+sandbox-volume-restore	tests/sandbox/sandbox.sh	s#^  inc storage volume snapshot restore#  : inc storage volume snapshot restore#	tests/sandbox/sandbox.bats	restore rolls back

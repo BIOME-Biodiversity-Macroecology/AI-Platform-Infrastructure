@@ -4,10 +4,10 @@ SHELL := bash
 
 BATS ?= bats
 GITLEAKS_IMAGE := ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
-SCRIPTS := $(wildcard scripts/*/*.sh) tests/integration/run.sh tests/mutation/run.sh bench/load.sh $(wildcard tests/lab/*.sh)
+SCRIPTS := $(wildcard scripts/*/*.sh) tests/integration/run.sh tests/mutation/run.sh bench/load.sh $(wildcard tests/lab/*.sh) $(wildcard tests/sandbox/*.sh tests/sandbox/provision/*.sh)
 COMPOSE_CI := docker compose --env-file profiles/l40s-2.env --env-file .env.example
 
-.PHONY: help lint test mutation integration secrets ci vm-test vm-destroy lab-check lab-setup lab-gpu preflight deploy rollback backup
+.PHONY: help lint test mutation integration secrets ci vm-test vm-destroy sandbox-check sandbox-up sandbox-test sandbox-restore sandbox-rebuild sandbox-destroy lab-check lab-setup lab-gpu preflight deploy rollback backup
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -50,6 +50,26 @@ lab-gpu: ## Real vLLM on ONE local NVIDIA GPU with the lab model, rootless Podma
 
 vm-destroy: ## Delete the test VM
 	cd tests/vagrant && vagrant destroy -f
+
+# Incus replacement for vm-test (Vagrant stays until this path has passed a full
+# run, a restore and a rebuild). docs/operations/LAB.md, level 2.
+sandbox-check: ## Incus sandbox: is Incus usable here? (read-only)
+	bash tests/sandbox/sandbox.sh check
+
+sandbox-up: ## Incus sandbox: create the Ubuntu 24.04 VM, bootstrap twice, snapshot "clean"
+	bash tests/sandbox/sandbox.sh up
+
+sandbox-test: ## Incus sandbox: copy this checkout in and run lint/test/integration
+	bash tests/sandbox/sandbox.sh test
+
+sandbox-restore: ## Incus sandbox: back to the "clean" snapshot (VM and backup disk)
+	bash tests/sandbox/sandbox.sh restore
+
+sandbox-rebuild: ## Incus sandbox: delete and create again from the image
+	bash tests/sandbox/sandbox.sh rebuild
+
+sandbox-destroy: ## Incus sandbox: delete the VM and its backup disk
+	bash tests/sandbox/sandbox.sh down
 
 # ---- Operations (on the guest VM, as root) ---------------------------------
 preflight: ## Release preflight against the working tree

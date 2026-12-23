@@ -73,8 +73,11 @@ services:
     logging: *logging
 
   # API gateway: auth (virtual keys), quotas, audit. The only path to vLLM.
+  # Stay on the 1.108 LTS line: as of 2026-12-23 it is the only public line
+  # with the 2026-12-18 advisories fixed (GHSA-6g5v-v6mm-qqfv and others);
+  # 1.109-1.110 are affected and the fixed 1.112.9+ builds are not public.
   litellm-gateway:
-    image: ghcr.io/berriai/litellm-database:v1.104.2@sha256:5a9ff0fd7177372f2ccd8949cb121f67e281f4d13d026af51f9c096c0626f50a
+    image: ghcr.io/berriai/litellm-database:v1.108.34@sha256:1babf845a5c6e16f6b969615b0eb713cdc2fb97cf3c52442f78af1094441f6e5
     restart: unless-stopped
     command: ["--port", "4000", "--config", "/app/config.yaml"]
     ports:

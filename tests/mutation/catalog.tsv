@@ -1,7 +1,7 @@
 # id	file	sed -E expression (breaks one rule)	bats file	test name filter
 # Every policy check must fail when the rule it guards is broken (PLAN P2).
-digest-pin	compose.yaml	s#(image: nginx:1.30-alpine)@sha256:[0-9a-f]+#\1#	tests/compose/policy.bats	pinned by digest
-latest-tag	compose.yaml	s#image: postgres:16-alpine@sha256:[0-9a-f]+#image: postgres:latest#	tests/compose/policy.bats	pinned by digest
+digest-pin	compose.yaml	s#(image: nginx:[^@]+)@sha256:[0-9a-f]+#\1#	tests/compose/policy.bats	pinned by digest
+latest-tag	compose.yaml	s#image: postgres:[^@]+@sha256:[0-9a-f]+#image: postgres:latest#	tests/compose/policy.bats	pinned by digest
 gateway-public	compose.yaml	s#"127.0.0.1:4000:4000"#"4000:4000"#	tests/compose/policy.bats	only the TLS ingress publishes
 backend-not-internal	compose.yaml	s#internal: true#internal: false#	tests/compose/policy.bats	only reachable on the internal network
 host-ipc	compose.yaml	s#^(    shm_size: 16gb)#\1\n    ipc: host#	tests/compose/policy.bats	host namespaces

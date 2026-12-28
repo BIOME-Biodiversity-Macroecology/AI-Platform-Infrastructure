@@ -77,7 +77,7 @@ services:
   # with the 2026-12-18 advisories fixed (GHSA-6g5v-v6mm-qqfv and others);
   # 1.109-1.110 are affected and the fixed 1.112.9+ builds are not public.
   litellm-gateway:
-    image: ghcr.io/berriai/litellm-database:v1.108.34@sha256:1babf845a5c6e16f6b969615b0eb713cdc2fb97cf3c52442f78af1094441f6e5
+    image: ghcr.io/berriai/litellm-database:1.108.35@sha256:7fe8fd8c8a43235e36f252fa5866ffa93d2474fdcd602a992b0468ef641ad063
     restart: unless-stopped
     command: ["--port", "4000", "--config", "/app/config.yaml"]
     ports:
@@ -114,7 +114,7 @@ services:
   # Web UI: human users authenticate here via Keycloak OIDC. Public access only
   # through the TLS ingress; the loopback port is for operators.
   open-webui:
-    image: ghcr.io/open-webui/open-webui:v0.11.4@sha256:9591b13f13843c7721c2b8eaf7382846c81b3ffe126526d1888d1fed50c6a33f
+    image: ghcr.io/open-webui/open-webui:v0.14.3@sha256:49abb55aed2a250949a39c37078a997b8ab3df6a4dee1affc3e52f706349d076
     restart: unless-stopped
     ports:
       - "127.0.0.1:8080:8080"
